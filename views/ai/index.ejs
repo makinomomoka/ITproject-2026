@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= title %></title>
+  <style>
+    body { font-family: sans-serif; max-width: 800px; margin: 2rem auto; padding: 0 1rem; line-height: 1.6; }
+    nav { margin-bottom: 1.5rem; }
+    nav a { margin-right: 1rem; color: #0066cc; text-decoration: none; }
+    nav a:hover { text-decoration: underline; }
+    textarea { width: 100%; box-sizing: border-box; padding: 0.75rem; font-size: 1rem; border: 1px solid #ccc; border-radius: 4px; }
+    button { margin-top: 0.75rem; padding: 0.6rem 1.5rem; font-size: 1rem; background-color: #0066cc; color: #fff; border: none; border-radius: 4px; cursor: pointer; }
+    button:disabled { background-color: #999; cursor: not-allowed; }
+    .hidden { display: none; }
+    #loading-indicator { margin-top: 1rem; color: #555; font-weight: bold; }
+    #error-message { margin-top: 1rem; padding: 0.75rem; background-color: #ffe6e6; color: #cc0000; border: 1px solid #cc0000; border-radius: 4px; }
+    #answer-container { margin-top: 1.5rem; padding: 1rem; background-color: #f8f9fa; border: 1px solid #ddd; border-radius: 4px; }
+    #answer-text { white-space: pre-wrap; word-wrap: break-word; margin: 0; }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="/">TOP</a>
+    <a href="/todo">TODOアプリ</a>
+  </nav>
+
+  <h1>AI質問</h1>
+
+  <form id="ai-form">
+    <div>
+      <label for="question-input">質問内容を入力してください：</label><br />
+      <textarea id="question-input" name="question" rows="4" placeholder="例: TypeScriptの型推論について教えてください"></textarea>
+    </div>
+    <button type="submit" id="submit-btn">質問する</button>
+  </form>
+
+  <div id="loading-indicator" class="hidden">回答を生成中です...</div>
+  <div id="error-message" class="hidden" role="alert"></div>
+
+  <div id="answer-container" class="hidden">
+    <h2>AIの回答</h2>
+    <div id="answer-text"></div>
+  </div>
+
+  <script src="/ai/ai.js"></script>
+</body>
+</html>

@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= title %></title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: #f4f6f8;
+      color: #222;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+    header {
+      background-color: #1e293b;
+      color: #fff;
+      padding: 12px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.1rem;
+    }
+    header nav a {
+      color: #cbd5e1;
+      text-decoration: none;
+      margin-left: 16px;
+      font-size: 0.9rem;
+    }
+    header nav a:hover {
+      color: #fff;
+      text-decoration: underline;
+    }
+    .container {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+    /* 左ペイン：会話一覧 */
+    .sidebar {
+      width: 280px;
+      background-color: #fff;
+      border-right: 1px solid #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      padding: 12px;
+    }
+    #new-conversation-btn {
+      width: 100%;
+      padding: 10px;
+      background-color: #2563eb;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      font-weight: bold;
+      cursor: pointer;
+      margin-bottom: 12px;
+    }
+    #new-conversation-btn:hover {
+      background-color: #1d4ed8;
+    }
+    .sidebar-label {
+      font-size: 0.8rem;
+      color: #64748b;
+      margin-bottom: 6px;
+      padding-left: 4px;
+    }
+    #conversation-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .conversation-item {
+      padding: 10px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-bottom: 4px;
+      font-size: 0.9rem;
+      border: 1px solid transparent;
+      word-break: break-all;
+    }
+    .conversation-item:hover {
+      background-color: #f1f5f9;
+    }
+    .conversation-item.active {
+      background-color: #eff6ff;
+      border-color: #93c5fd;
+      font-weight: bold;
+      color: #1e40af;
+    }
+    .conversation-empty {
+      font-size: 0.85rem;
+      color: #94a3b8;
+      padding: 8px 4px;
+    }
+    /* 右ペイン：チャットエリア */
+    .main-chat {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background-color: #f8fafc;
+    }
+    .chat-header {
+      padding: 12px 20px;
+      background-color: #fff;
+      border-bottom: 1px solid #e2e8f0;
+      font-weight: bold;
+      font-size: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .chat-header small {
+      font-weight: normal;
+      color: #64748b;
+      font-size: 0.8rem;
+    }
+    #chat-history {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .empty-guide {
+      margin: auto;
+      text-align: center;
+      color: #64748b;
+      font-size: 0.95rem;
+    }
+    .turn-block {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .message {
+      max-width: 80%;
+      padding: 12px 16px;
+      border-radius: 8px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      font-size: 0.95rem;
+    }
+    .message.user {
+      align-self: flex-end;
+      background-color: #2563eb;
+      color: #fff;
+    }
+    .message.ai {
+      align-self: flex-start;
+      background-color: #fff;
+      border: 1px solid #cbd5e1;
+      color: #1e293b;
+    }
+    .message-role {
+      font-size: 0.75rem;
+      font-weight: bold;
+      margin-bottom: 4px;
+      opacity: 0.85;
+    }
+    /* エラー・ローディング・入力エリア */
+    .input-area {
+      background-color: #fff;
+      border-top: 1px solid #cbd5e1;
+      padding: 12px 20px;
+    }
+    #error-message {
+      display: none;
+      background-color: #fef2f2;
+      border: 1px solid #f87171;
+      color: #b91c1c;
+      padding: 10px 12px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+      font-size: 0.9rem;
+    }
+    #loading-indicator {
+      display: none;
+      color: #2563eb;
+      font-size: 0.9rem;
+      margin-bottom: 8px;
+      font-weight: bold;
+    }
+    #ai-v2-form {
+      display: flex;
+      gap: 10px;
+    }
+    #question-input {
+      flex: 1;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      resize: vertical;
+      min-height: 52px;
+      max-height: 160px;
+      font-family: inherit;
+    }
+    #submit-btn {
+      padding: 0 24px;
+      background-color: #16a34a;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    #submit-btn:hover:not(:disabled) {
+      background-color: #15803d;
+    }
+    #submit-btn:disabled {
+      background-color: #94a3b8;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>AI質問アプリ V2（マルチターン対話）</h1>
+    <nav>
+      <a href="/">TOP</a>
+      <a href="/todo">TODOアプリ</a>
+      <a href="/ai">AI質問 V1</a>
+    </nav>
+  </header>
+
+  <div class="container">
+    <!-- 左ペイン：会話一覧 -->
+    <aside class="sidebar">
+      <button type="button" id="new-conversation-btn">+ 新しい会話</button>
+      <div class="sidebar-label">保存済みの会話一覧</div>
+      <ul id="conversation-list"></ul>
+    </aside>
+
+    <!-- 右ペイン：チャット画面 -->
+    <main class="main-chat">
+      <div class="chat-header">
+        <span id="current-conversation-title">新しい会話</span>
+        <small>画面表示: 直近20往復 / AI文脈参照: 直近5往復</small>
+      </div>
+
+      <div id="chat-history">
+        <div class="empty-guide">質問を入力して送信すると、新しい会話が始まります。</div>
+      </div>
+
+      <div class="input-area">
+        <div id="error-message" role="alert"></div>
+        <div id="loading-indicator">AIが回答を生成中です...</div>
+        <form id="ai-v2-form">
+          <textarea
+            id="question-input"
+            placeholder="AIへの質問を入力してください（Shift+Enterで改行）"
+            rows="2"
+          ></textarea>
+          <button type="submit" id="submit-btn">送信する</button>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <script src="/ai/v2/ai.js"></script>
+</body>
+</html>
