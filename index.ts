@@ -4,9 +4,12 @@ import path from 'path';
 import { pool } from './db';
 import aiRouter from './src/apps/ai/aiRouter';
 import { aiV2PageRouter, aiV2ApiRouter } from './src/apps/ai/v2/aiV2Router';
-
+import http from 'http';
+import { chatRouter, chatErrorHandler } from './src/apps/chat/chatRouter';
+import { initChatSocket } from './src/apps/chat/chatService';
 const app = express();
 const port: number = 3000;
+const server = http.createServer(app);
 
 // ------------------------------
 // Expressの基本設定
@@ -46,8 +49,17 @@ app.use('/ai/v2', aiV2PageRouter);
 app.use('/api/ai/v2/conversations', aiV2ApiRouter);
 
 // ------------------------------
-// サーバー起動
+// チャットアプリ ルーティング・エラー処理
 // ------------------------------
-app.listen(port, (): void => {
+app.use(chatRouter);
+app.use(chatErrorHandler);
+
+// ------------------------------
+// サーバー起動（HTTP + Socket.IO）
+// ------------------------------
+const httpServer = http.createServer(app);
+initChatSocket(httpServer);
+
+httpServer.listen(port, (): void => {
   console.log(`Server started: http://localhost:${port}`);
 });

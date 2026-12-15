@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>リアルタイムチャット</title>
+  <link rel="stylesheet" href="/chat/chat.css" />
+</head>
+<body>
+  <main class="chat-container">
+    <header class="chat-header">
+      <h1>リアルタイムチャット</h1>
+      <div class="chat-meta">
+        <span id="room-status">参加人数: <strong id="room-count"><%= roomCount %></strong> / <%= maxParticipants %> 名</span>
+        <a href="/" class="back-link">TOPへ戻る</a>
+      </div>
+    </header>
+
+    <div id="error-banner" class="error-banner" role="alert" hidden></div>
+
+    <% if (isFull) { %>
+      <section class="full-notice" aria-live="polite">
+        <h2>現在満席です（定員 <%= maxParticipants %> 名）</h2>
+        <p>他のユーザーが退出するまで入室・閲覧・投稿はできません。</p>
+        <button type="button" id="reload-btn" class="btn-primary" onclick="location.reload()">
+          空き状況を再確認する
+        </button>
+      </section>
+    <% } else { %>
+      <section id="chat-room-area">
+        <div id="message-list" class="message-list" aria-live="polite">
+          <% if (messages.length === 0) { %>
+            <p id="empty-notice" class="empty-notice">メッセージはまだありません。</p>
+          <% } else { %>
+            <% messages.forEach(function(msg) { %>
+              <article class="message-item" data-message-id="<%= msg.id %>">
+                <div class="message-header">
+                  <span class="message-user"><%= msg.userName %></span>
+                  <time class="message-time" datetime="<%= msg.createdAt %>"><%= msg.createdAt %></time>
+                </div>
+                <p class="message-body"><%= msg.comment %></p>
+              </article>
+            <% }); %>
+          <% } %>
+        </div>
+
+        <form id="chat-form" class="chat-form" novalidate>
+          <div class="form-row">
+            <label for="user-name">ユーザー名（1〜20文字）</label>
+            <input
+              type="text"
+              id="user-name"
+              name="userName"
+              maxlength="20"
+              placeholder="例: 山田太郎"
+              required
+            />
+          </div>
+          <div class="form-row">
+            <label for="comment">コメント（1〜500文字）</label>
+            <textarea
+              id="comment"
+              name="comment"
+              rows="3"
+              maxlength="500"
+              placeholder="メッセージを入力してください"
+              required
+            ></textarea>
+          </div>
+          <div class="form-actions">
+            <button type="submit" id="send-btn" class="btn-primary">送信する</button>
+          </div>
+        </form>
+      </section>
+
+      <section id="dynamic-full-notice" class="full-notice" hidden>
+        <h2>現在満席です（定員 <%= maxParticipants %> 名）</h2>
+        <p>定員に達したため入室できませんでした。空きが出たら再読み込みしてください。</p>
+        <button type="button" class="btn-primary" onclick="location.reload()">再読み込み</button>
+      </section>
+
+      <script id="chat-init-data" type="application/json"><%-
+        JSON.stringify({
+          participantToken,
+          initialMessages: messages,
+          usePollingFallback,
+        }).replace(/</g, '\\u003c')
+      %></script>
+      <script src="/socket.io/socket.io.js"></script>
+      <script src="/chat/chat.js"></script>
+    <% } %>
+  </main>
+</body>
+</html>
