@@ -100,7 +100,9 @@ export function chatErrorHandler(
 
   console.error('[Chat HTTP Error]', err);
 
-  if (err instanceof ChatHttpError) {
+if (err instanceof ChatHttpError) {
+    // 403 などの想定内エラーは警告ログのみにし、スタックトレースは出さない
+    console.warn(`[Chat HTTP \${err.status}] ${err.code}:${err.message}`);
     res.status(err.status).json({
       status: 'error',
       code: err.code,
@@ -110,7 +112,8 @@ export function chatErrorHandler(
     return;
   }
 
-  // DB接続エラー等（秘密情報は絶対に出さない）
+  // 想定外のシステムエラー・DB障害のみ console.error で詳細を出す
+  console.error('[Chat HTTP Error]', err);  // DB接続エラー等（秘密情報は絶対に出さない）
   const isDbError =
     typeof err === 'object' &&
     err !== null &&
